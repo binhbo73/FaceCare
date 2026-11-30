@@ -40,6 +40,9 @@ export async function importRecord(file) {
   const visits = [], operations = [put('records', record)];
   for (const original of manifest.visits) {
     const visit = newVisit(record.id, text(original.title, 100) || 'Lần khám', date(original.date));
+    // Preserve chronology when several encounters share a date; importing must not reorder them.
+    if (typeof original.createdAt === 'string' && Number.isFinite(Date.parse(original.createdAt))) visit.createdAt = new Date(original.createdAt).toISOString();
+    if (typeof original.updatedAt === 'string' && Number.isFinite(Date.parse(original.updatedAt))) visit.updatedAt = new Date(original.updatedAt).toISOString();
     for (const [tab, fields] of Object.entries(FIELDS)) for (const [key] of fields) visit.notes[tab][key] = text(original.notes?.[tab]?.[key]);
     for (const source of SOURCES) {
       const metadata = original.sources?.[source.id]; if (!metadata) continue;

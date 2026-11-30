@@ -203,7 +203,7 @@ test('exports and restores a complete record, while keeping patients independent
   await page.locator('[data-patient="name"]').fill('Hồ sơ xuất nhập');
   await page.locator('[data-note="reason"]').fill('Ghi chú cần khôi phục');
   await open(page, 'face', file('saved.ply'));
-  await newVisit(page, 'Mốc thứ hai');
+  await newVisit(page, 'Mốc thứ hai', await page.locator('#visit-date').inputValue());
   await open(page, 'ct', file('saved.dcm', dicomFixture()));
   const downloadEvent = page.waitForEvent('download'); await page.locator('#export-record').click();
   const download = await downloadEvent; const path = testInfo.outputPath('backup.facecare.zip'); await download.saveAs(path);
@@ -211,6 +211,8 @@ test('exports and restores a complete record, while keeping patients independent
   await page.locator('#import-record').setInputFiles(path);
   await expect(page.locator('#record-picker option')).toHaveCount(2);
   await expect(page.locator('#timeline .timeline-card')).toHaveCount(2);
+  await expect(page.locator('#timeline .timeline-card').first()).toContainText('Khám ban đầu');
+  await expect(page.locator('#timeline .timeline-card').nth(1)).toContainText('Mốc thứ hai');
   await expect(page.locator('#face-info')).toContainText('saved.ply');
   await expect(page.locator('[data-note="reason"]')).toHaveValue('Ghi chú cần khôi phục');
   await page.locator('#new-record').click(); await page.locator('#new-record-form [name="name"]').fill('Người bệnh khác');
