@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="FaceCare — xem mô hình Face Scan và IOS 3D ngay trong trình duyệt." />
+    <meta name="theme-color" content="#1769d2" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>FaceCare · Không gian 3D</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header">
+        <a class="brand" href="/" aria-label="FaceCare — trang chủ"><span class="brand-mark" aria-hidden="true">✚</span>FaceCare<span class="brand-label">3D WORKSPACE</span></a>
+        <div class="header-right"><span class="local-badge">Xử lý trên thiết bị</span><a href="https://github.com/binhbo73/FaceCare" target="_blank" rel="noreferrer">GitHub</a></div>
+      </header>
+
+      <main>
+        <div class="page-heading"><div><p class="eyebrow">KHÔNG GIAN LÀM VIỆC</p><h1>Mô hình bệnh nhân 3D</h1><p>Mở Face Scan và IOS để khám phá mô hình từ mọi góc nhìn.</p></div><span class="version-badge">Bản xem mô hình</span></div>
+
+        <div class="workspace">
+          <aside class="sources panel" aria-labelledby="sources-title">
+            <div class="panel-heading"><h2 id="sources-title">Nguồn dữ liệu</h2><span class="count-badge" id="source-count">0 / 2</span></div>
+            <section class="source-card" data-source="face">
+              <div class="source-heading"><span class="source-icon" aria-hidden="true">◎</span><div><h3>Face Scan</h3><p>Quét khuôn mặt 3D</p></div></div>
+              <div class="file-info" id="face-info">Chưa có mô hình<br><span>Định dạng .ply</span></div>
+              <label class="button primary file-label" for="face-file">Mở Face Scan<input id="face-file" type="file" accept=".ply" /></label>
+              <button class="text-button remove-button" data-remove="face" hidden>Xóa Face Scan</button>
+            </section>
+            <section class="source-card" data-source="ios">
+              <div class="source-heading"><span class="source-icon" aria-hidden="true">◉</span><div><h3>IOS</h3><p>Quét trong miệng 3D</p></div></div>
+              <div class="file-info" id="ios-info">Chưa có mô hình<br><span>Định dạng .ply</span></div>
+              <label class="button primary file-label" for="ios-file">Mở IOS<input id="ios-file" type="file" accept=".ply" /></label>
+              <button class="text-button remove-button" data-remove="ios" hidden>Xóa IOS</button>
+            </section>
+            <div class="privacy-note"><span aria-hidden="true">◇</span><div><strong>File ở lại trên máy của bạn</strong><p>Mô hình được đọc trong trình duyệt, không gửi lên máy chủ. Mở lại file sau khi tải lại trang.</p></div></div>
+          </aside>
+
+          <section class="viewer-panel panel" aria-labelledby="viewer-title">
+            <div class="panel-heading viewer-heading"><h2 id="viewer-title">Khung nhìn 3D</h2><span id="viewer-label">Chưa có mô hình</span></div>
+            <div class="view-tabs" role="group" aria-label="Nguồn đang xem">
+              <button class="tab active" data-view="face" aria-pressed="true">Face Scan</button>
+              <button class="tab" data-view="ios" aria-pressed="false">IOS</button>
+              <button class="tab" data-view="all" aria-pressed="false">Chồng ghép 3D</button>
+            </div>
+            <div class="canvas-wrap" id="canvas-wrap">
+              <div id="viewport" aria-label="Mô hình 3D tương tác"></div>
+              <div class="empty-state" id="empty-state"><div class="empty-model" aria-hidden="true">◎</div><h3>Một góc nhìn mới<br>về dữ liệu của bạn.</h3><p>Chọn <strong>Mở Face Scan</strong> hoặc <strong>Mở IOS</strong><br>để bắt đầu với file PLY trên máy.</p></div>
+              <span class="orientation" aria-hidden="true">Y ↑ &nbsp; Z · &nbsp; X →</span>
+              <div class="loading-state" id="loading-state" role="status" hidden>Đang đọc mô hình…</div>
+            </div>
+            <div class="viewer-controls"><div class="tool-group" role="group" aria-label="Thao tác chuột"><button class="tool active" data-tool="rotate" aria-pressed="true">Xoay</button><button class="tool" data-tool="zoom" aria-pressed="false">Thu phóng</button><button class="tool" data-tool="pan" aria-pressed="false">Di chuyển</button></div><button class="button reset-button" id="reset-view">Đặt lại góc nhìn</button></div>
+            <p class="interaction-hint">Kéo để xoay · Cuộn để thu phóng · Shift + kéo để di chuyển</p>
+          </section>
+
+          <aside class="details panel" aria-labelledby="details-title">
+            <div class="panel-heading"><h2 id="details-title">Thông tin mô hình</h2></div>
+            <dl class="model-stats"><div><dt>Nguồn đang xem</dt><dd id="stat-source">—</dd></div><div><dt>Số đỉnh</dt><dd id="stat-points">—</dd></div><div><dt>Số tam giác</dt><dd id="stat-faces">—</dd></div><div><dt>Dung lượng file</dt><dd id="stat-size">—</dd></div></dl>
+            <div class="display-settings"><h3>Hiển thị</h3><label class="switch-row"><span>Lưới tam giác</span><input id="wireframe" type="checkbox" /></label><label class="opacity-label" for="opacity">Độ hiển thị <output id="opacity-value">100%</output></label><input id="opacity" type="range" min="10" max="100" value="100" /></div>
+            <div class="help-note"><h3>Bắt đầu trong vài bước</h3><ol><li>Mở một file PLY từ thiết bị.</li><li>Xoay và thu phóng để quan sát.</li><li>Mở nguồn còn lại để xem chồng ghép.</li></ol><p>Chồng ghép giữ tọa độ gốc của hai mô hình; chưa có chức năng tự căn chỉnh.</p></div>
+          </aside>
+        </div>
+        <p id="status" class="status-message" role="status" aria-live="polite">Sẵn sàng. Chọn một file PLY để bắt đầu.</p>
+        <p id="error" class="error-message" role="alert" hidden></p>
+      </main>
+      <footer><span>FaceCare · Không gian xem mô hình 3D</span><span>PLY ASCII &amp; Binary · Màu đỉnh · WebGL</span></footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

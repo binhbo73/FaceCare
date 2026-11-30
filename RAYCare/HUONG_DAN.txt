@@ -1,0 +1,76 @@
+RAYCare - Huong dan chay tren Windows
+
+1. Mo ung dung
+   Nhan dup file D:\RAYCare\start-raycare.cmd.
+   Hoac mo PowerShell va chay:
+     Set-Location D:\RAYCare\RAYCare
+     .\.venv-windows\Scripts\python.exe app.py
+
+2. Moi truong va dependency
+   Python Windows: 3.11 (64-bit).
+   Moi truong su dung: .venv-windows.
+   requirements.txt khai bao PySide6 va vtk.
+   Da cai va kiem tra: PySide6 6.12.0, vtk 9.7.2 tren Python 3.11.9.
+   PySide6 dung cho giao dien. vtk dung de doc va hien thi mo hinh PLY.
+   Khong can cai Qt SDK rieng: PySide6 wheel da kem thu vien Qt.
+   Tham khao: https://doc.qt.io/qtforpython-6/gettingstarted.html
+
+   .venv di kem source la moi truong macOS Python 3.13, khong chay tren Windows.
+   __MACOSX la metadata cua ban nen macOS. Ca hai duoc giu nguyen.
+
+   Neu can tao lai moi truong (chay trong thu muc D:\RAYCare\RAYCare):
+     python -m venv .venv-windows
+     .\.venv-windows\Scripts\python.exe -m pip install -r requirements.txt
+
+3. Kiem thu lai
+   Chay trong thu muc D:\RAYCare\RAYCare:
+     .\.venv-windows\Scripts\python.exe -m pip check
+     .\.venv-windows\Scripts\python.exe -m unittest -v test_app
+   Anh giao dien kiem thu luu tai .runtime\smoke-*.png.
+
+4. Pham vi source hien tai
+   Ban goc chi co app.py va requirements.txt.
+   assets\images, assets\models, data, modules chua co file noi dung.
+   Ung dung la ban mau giao dien desktop, khong phai web server.
+   Cac nut Xem T0, Xem T1, Xem T2, Xem T3 da co xu ly chuyen moc.
+   Da co doc Face Scan/IOS tu file PLY va hien thi mo hinh 3D co mau.
+   Bam Mo Face Scan va chon D:\RAYCare\Resting.ply.
+   Bam Mo IOS va chon D:\RAYCare\Upper.ply.
+   Dung Xem Face Scan / Xem IOS de chuyen nguon dang xem.
+   Keo chuot trai de xoay, con lan de zoom, Shift + keo de di chuyen.
+   Cac nut Xoay / Thu phong / Di chuyen chon che do keo chuot trai.
+   Dat lai goc nhin dua mo hinh ve goc truoc va vua khung.
+   Chong ghep 3D hien ca hai nguon theo toa do goc, chua tu can chinh.
+   File doc tai may, khong gui len server. Can mo lai file sau khi dong app.
+   Chua co doc X-Quang/MRI, phan tich, tao bao cao, xuat du lieu hay cong benh nhan.
+   Thong tin benh nhan, tien do 72%, nhan xet va ngay dieu tri deu
+   la du lieu co dinh trong source, khong duoc tinh tu ho so thuc te.
+   Chua co database, API, xac thuc hoac dich vu ben ngoai.
+
+5. Thay doi phuc vu khoi dong
+   app.py lay thu muc plugin Qt qua QLibraryInfo thay cho duong dan
+   co dinh theo cau truc macOS, va bo import QGridLayout khong dung.
+   Them cuon cho bang nguon du lieu va danh gia de khong che nut
+   hoac noi dung khi thu nho cua so.
+   test_app.py kiem thu cac chuc nang da duoc trien khai.
+   D:\RAYCare\start-raycare.cmd mo ung dung bang moi truong Windows.
+
+6. Ket qua kiem tra ngay 30/11/2026
+   pip check: No broken requirements found.
+   11/11 kiem thu dat khi chay voi Qt Windows that, bao gom:
+   - Nap VTK, tao hinh cau va import lop tich hop voi PySide6.
+   - Mo va dong cua so.
+   - Tieu de, cac muc giao dien va chuoi tieng Viet.
+   - Duong dan plugin Qt va qwindows.dll.
+   - Gia tri tien do mau 72%.
+   - Thanh cuon o cua so nho va cac nut khong tran khoi the chua.
+   - Bam T0-T3 lap lai, kiem tra noi dung va mau nut dang chon.
+   - Ve cua so o 1100x700 va 1450x900; da xem anh chup.
+   - Nhap Resting.ply (131735 dinh / 262438 mat) va Upper.ply
+     (228534 dinh / 456239 mat) qua hai nut Mo Face Scan / Mo IOS.
+   - Kiem tra RGB, anh render co noi dung, chuyen nguon, thay file,
+     huy chon, file loi, giu nguyen mo hinh cu khi mo file that bai.
+   - Mo phong xoay / zoom / di chuyen, dat lai camera va dong cua so.
+   Da xem anh chup render cua ca hai file va cua so Windows thuc te.
+   Anh tham khao: .runtime\live-face.png, .runtime\uploaded-ios.png.
+   Kiem thu khong xac nhan cac tinh nang bao cao/phan tich chua trien khai.

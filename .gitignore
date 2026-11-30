@@ -1,0 +1,50 @@
+# Python environments and generated files
+.venv*/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.runtime/
+
+# Web dependencies and deployment state
+node_modules/
+dist/
+.vercel/
+test-results/
+playwright-report/
+
+# Local credentials and settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.codex/
+.agents/
+.vscode/
+.idea/
+
+# Local patient scans and exports (never included in the public repository)
+*.ply
+*.stl
+*.obj
+*.dcm
+*.dicom
+*.nii
+*.nii.gz
+RAYCare/data/
+RAYCare/assets/models/
+
+# Operating system and archive metadata
+__MACOSX/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
