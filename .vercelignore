@@ -12,6 +12,11 @@ playwright-report
 *.obj
 *.dcm
 *.dicom
+*.ima
+*.DCM
+*.DICOM
+*.IMA
+*.facecare.zip
 *.nii
 *.nii.gz
 .env*

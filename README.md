@@ -1,12 +1,12 @@
 # FaceCare
 
-Ứng dụng xem mô hình 3D Face Scan và IOS, gồm bản web dùng Vite + Three.js và bản desktop Python/PySide6/VTK trong `RAYCare/`.
+Không gian bệnh án và tiến trình hình ảnh y khoa bằng tiếng Việt: năm nguồn dữ liệu, hồ sơ có thể chỉnh sửa và timeline riêng từng bệnh án. Bản web dùng Vite + Three.js; bản desktop cũ được giữ trong `RAYCare/`.
 
 Repository: https://github.com/binhbo73/FaceCare
 
 ## Chạy bản web
 
-Cài Node.js 22.12 trở lên, mở PowerShell tại thư mục gốc repository:
+Cài Node.js 22.x từ 22.13 trở lên, mở PowerShell tại thư mục gốc repository:
 
 ```powershell
 npm.cmd ci
@@ -17,14 +17,32 @@ Mở địa chỉ local mà Vite in ra (mặc định `http://127.0.0.1:5173`). 
 
 Tính năng bản web:
 
-- Đọc PLY ASCII, Binary little-endian và big-endian; hiển thị màu đỉnh hoặc point cloud.
-- Mở Face Scan và IOS riêng, chuyển nguồn hoặc chồng ghép theo tọa độ gốc.
-- Xoay, thu phóng, di chuyển, đặt lại góc nhìn, bật lưới tam giác và chỉnh độ hiển thị.
-- Xem số đỉnh, số tam giác và dung lượng; thay file hoặc xóa từng nguồn.
-- Đọc file trong trình duyệt, không upload mô hình lên máy chủ và không lưu sau khi tải lại trang.
-- Hỗ trợ giao diện điện thoại; giới hạn mỗi file 100 MB, tối đa 5 triệu đỉnh.
+- Năm khối nguồn: **Face Scan, IOS, X-quang, MRI và CT Scan**; mỗi khối có tải file, ảnh xem trước, công tắc hiện/ẩn, độ hiển thị và xóa file.
+- PLY ASCII/Binary cho Face Scan/IOS; PNG, JPEG, TIFF, BMP, WebP và DICOM cho X-quang; DICOM Part 10 cho MRI/CT, kể cả file không có đuôi.
+- DICOM và TIFF nhiều khung/trang có thanh chọn khung; DICOM có cửa sổ Width/Center, thông tin modality và mã hóa. WASM codec được phục vụ từ chính website.
+- Xếp lớp theo ưu tiên **Face Scan → IOS → CT Scan → MRI → X-quang**. Có chia đôi hai nguồn ưu tiên cao nhất và thay đổi vị trí phân chia.
+- Xoay, thu phóng, di chuyển, đặt lại góc nhìn, bật lưới 3D. Không vẽ lại liên tục khi hình ảnh không thay đổi.
+- Bốn tab **Hồ sơ, Khám, Chẩn đoán, Điều trị** để nhập thông tin; các ngày hiển thị theo ngày/tháng/năm.
+- Tạo/chọn nhiều bệnh án, thêm mốc khám, chuyển mốc trên timeline. Mỗi mốc giữ file, ghi chú, ảnh Face Scan thu nhỏ và trạng thái lớp riêng.
+- Tự lưu ghi chú và file gốc vào IndexedDB trên thiết bị; khôi phục sau khi tải lại trang. Không gửi dữ liệu bệnh án lên máy chủ.
+- Xuất/nhập bản sao ZIP gồm cả thông tin và file gốc. Nhập tạo bệnh án mới, không ghi đè hồ sơ hiện có.
+- Giao diện điện thoại; tối đa 100 MB/file, 32 triệu pixel/khung và 5 triệu đỉnh PLY. Bản sao tối đa 300 MB.
 
-Bản web hiện chỉ xem mô hình, chưa có tự căn chỉnh, phân tích lâm sàng, cơ sở dữ liệu, tài khoản hay báo cáo.
+Bản web chưa có đăng ký tọa độ tự động, tái tạo CT/MRI thành thể tích 3D, MPR, phân đoạn, heatmap sai khác hay kết luận lâm sàng tự động. Xếp lớp ảnh 2D chỉ phục vụ quan sát, không phải căn chỉnh giải phẫu. Chưa đọc NIfTI, DICOMDIR, video hoặc ZIP chuỗi DICOM.
+
+**Tài liệu chuyên môn và nguồn tham khảo:** [Thiết kế bệnh án, định dạng và giới hạn y khoa](docs/DINH_DANG_VA_Y_KHOA.md).
+
+## Luồng sử dụng
+
+1. Nhập thông tin tại tab **Hồ sơ**, hoặc bấm **Bệnh án mới** để tạo người bệnh khác.
+2. Chọn mốc khám ở timeline; kiểm tra tên và ngày mốc ở cột phải.
+3. Tải từng file vào đúng khối bên trái. File được gắn với bệnh án và mốc đang chọn.
+4. Bật nhiều công tắc để xếp lớp; bấm ảnh thu nhỏ để xem riêng nguồn đó. Opacity chỉ thay đổi hiển thị, không xóa file.
+5. Nhập các phần Khám/Chẩn đoán/Điều trị. Ứng dụng tự lưu; nút **Lưu** xác nhận lưu ngay.
+6. Bấm **Thêm mốc khám** cho lần tiếp theo. Mốc mới có dữ liệu trống; mốc cũ vẫn giữ nguyên.
+7. Dùng **Xuất bệnh án** để sao lưu. Dùng **Nhập bản sao** trên máy/trình duyệt khác để khôi phục.
+
+Dữ liệu cục bộ gắn với trình duyệt và domain đang dùng. Chuyển domain hoặc xóa dữ liệu trang không tự mang theo hồ sơ; cần xuất bản sao trước. Không có đồng bộ máy chủ, tài khoản hay phân quyền nhiều người dùng trong phiên bản này.
 
 ## Deploy lên Vercel
 
@@ -54,7 +72,9 @@ npx.cmd playwright install chromium
 npm.cmd run test:e2e
 ```
 
-Kiểm thử bao gồm các định dạng PLY, file lỗi, đổi nguồn, chồng ghép, thao tác camera, thay/xóa file và giao diện điện thoại. Các bài kiểm thử bổ sung với `Resting.ply` và `Upper.ply` tự bỏ qua nếu không có file trên máy. Fixture hình học nhỏ được tạo bằng code, không chứa dữ liệu bệnh nhân.
+Kiểm thử bao gồm PLY, ảnh thường/TIFF nhiều trang, DICOM signed/MONOCHROME1/2/nhiều khung và RLE/JPEG lossless/JPEG-LS/JPEG 2000; kiểm tra pixel sau giải mã lossless so với ảnh gốc. Kiểm thử trình duyệt xác minh ưu tiên lớp bằng màu pixel thực, lưu/chuyển mốc, tách bệnh án, ngày tiếng Việt, rollback khi hết bộ nhớ, xuất/nhập bản sao và giao diện điện thoại.
+
+Các bài bổ sung với `Resting.ply` và `Upper.ply` tự bỏ qua nếu không có file trên máy. Fixture hình học và DICOM được tạo tổng hợp bằng code, không chứa dữ liệu bệnh nhân. Chi tiết bàn giao nằm trong [báo cáo kiểm thử](docs/KIEM_THU.md).
 
 GitHub Actions tự chạy kiểm thử web, build và Chromium trên các lần push vào `main` và các Pull Request. Kiểm tra kết quả tại tab **Actions**.
 
@@ -62,9 +82,10 @@ GitHub Actions tự chạy kiểm thử web, build và Chromium trên các lần
 
 ```text
 index.html              Giao diện bản web
-src/                    Đọc PLY, hiển thị Three.js và xử lý giao diện
+src/                    Đọc ảnh/PLY/DICOM, xếp lớp 3D, IndexedDB, hồ sơ và bản sao
 public/                 Tài nguyên tĩnh công khai
 tests/                  Kiểm thử web và fixture hình học tổng hợp
+docs/                   Thiết kế y khoa, nguồn tham khảo và báo cáo kiểm thử
 vercel.json             Cấu hình deploy Vercel từ thư mục gốc
 .github/workflows/      Kiểm tra tự động trên GitHub
 RAYCare/                Source và kiểm thử bản desktop
